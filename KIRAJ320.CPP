@@ -1,4 +1,6 @@
 #include    "all.h"
+#include <thread>
+#include <string>
 
 vekt2 Fejr( 0, 0 );
 
@@ -6,13 +8,6 @@ double  Hatarx1,
         Hatarx2,
         Hatary1,
         Hatary2;
-
-void resetkirajzol( void ) {
-    Hatarx1 = 2.0;
-    Hatary1 = 2.0;
-    Hatarx2 = Displaysizex-3.0;
-    Hatary2 = Displaysizey-3.0;
-}
 
 static void forditkepet( pic8* ppic ) {
     for( int y1 = 0; y1 < ppic->getysize()/2; y1++ ) {
@@ -23,6 +18,13 @@ static void forditkepet( pic8* ppic ) {
             ppic->ppixel( x, y2, tmp );
         }
     }
+}
+
+void resetkirajzol( void ) {
+    Hatarx1 = 2.0;
+    Hatary1 = 2.0;
+    Hatarx2 = Displaysizex-3.0;
+    Hatary2 = Displaysizey-3.0;
 }
 
 // v1 iranyabol v2 fele interpolal:
@@ -520,14 +522,24 @@ void kirajzol320( st320* pst, double t, palyaleiro* pleiro, int view,
         int i = 0;
         while( 1 ) {
             char filenev[20];
-            if( i < 10 )
-                sprintf( filenev, "snap0%d.pcx", i );
-            else
-                sprintf( filenev, "snap%d.pcx", i );
+            sprintf( filenev, "snp%05d.pcx", i + 1 );
             if( access( filenev, 0 ) != 0 ) {
-                forditkepet( ppicbuffer );
-                //ppicbuffer->save( filenev, pleiro->pal->tomb );
-                forditkepet( ppicbuffer );
+		int w = ppicbuffer->getxsize();
+		int h = ppicbuffer->getysize();
+
+		pic8* snapshot = new pic8(w, h);
+		for (int y = 0; y < h; y++)
+		    memcpy(snapshot->getptr(y), ppicbuffer->getptr(h - 1 - y), w);
+
+		unsigned char* palette = new unsigned char[768];
+		memcpy(palette, pleiro->pal->tomb, 768);
+
+		std::string filename(filenev);
+		std::thread([snapshot, palette, filename]() {
+		    snapshot->save(filename.c_str(), palette);
+		    delete snapshot;
+		    delete[] palette;
+		}).detach();
                 break;
             }
             i++;
