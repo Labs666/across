@@ -14,7 +14,7 @@ void semmi( void ) {
 int Sajatugras = 0;
 int Otszoros = 0;
 int Dupladuplabuffer = 0;
-int Snapenabled = 0;
+int Snapenabled = 1;
 int Sarvari = 0;
 pic8* Pscr8 = NULL;
 
