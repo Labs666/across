@@ -520,13 +520,10 @@ void kirajzol320( st320* pst, double t, palyaleiro* pleiro, int view,
         int i = 0;
         while( 1 ) {
             char filenev[20];
-            if( i < 10 )
-                sprintf( filenev, "snap0%d.pcx", i );
-            else
-                sprintf( filenev, "snap%d.pcx", i );
+            sprintf( filenev, "snp%05d.pcx", i + 1 );
             if( access( filenev, 0 ) != 0 ) {
                 forditkepet( ppicbuffer );
-                //ppicbuffer->save( filenev, pleiro->pal->tomb );
+                ppicbuffer->save( filenev, pleiro->pal->tomb );
                 forditkepet( ppicbuffer );
                 break;
             }
