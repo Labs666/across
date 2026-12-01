@@ -24,7 +24,7 @@ int mk_getstate( int kod );
 #define MK_STATE_T (84)
 #define MK_STATE_V (86)
 #define MK_STATE_M (77) // Ezt meg nem irtam be (Snapshothoz)
-#define MK_STATE_I (73)
+#define MK_STATE_I (23)
 #define MK_STATE_N (78)
 
 #define SCAN_ESC     (1)
