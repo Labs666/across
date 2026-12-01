@@ -316,6 +316,7 @@ void unlockbackbuffer( void ) {
 //	LPDIRECTDRAWPALETTE pddpal;
 ddpal::ddpal( unsigned char* tomb ) {
 	pddpal = NULL;
+	memcpy(this->tomb, tomb, 768);
 
 	PALETTEENTRY	pe[256];
    for( int i = 0; i < 256; i++ ) {
