@@ -9,6 +9,13 @@ double  Hatarx1,
         Hatary1,
         Hatary2;
 
+void resetkirajzol( void ) {
+    Hatarx1 = 2.0;
+    Hatary1 = 2.0;
+    Hatarx2 = Displaysizex-3.0;
+    Hatary2 = Displaysizey-3.0;
+}
+
 static void forditkepet( pic8* ppic ) {
     for( int y1 = 0; y1 < ppic->getysize()/2; y1++ ) {
         int y2 = ppic->getysize()-1-y1;
@@ -18,13 +25,6 @@ static void forditkepet( pic8* ppic ) {
             ppic->ppixel( x, y2, tmp );
         }
     }
-}
-
-void resetkirajzol( void ) {
-    Hatarx1 = 2.0;
-    Hatary1 = 2.0;
-    Hatarx2 = Displaysizex-3.0;
-    Hatary2 = Displaysizey-3.0;
 }
 
 // v1 iranyabol v2 fele interpolal:
