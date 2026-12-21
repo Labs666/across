@@ -15,7 +15,6 @@ This is an unofficial port of Action SuperCross to Windows.
 * Merge replays
 * Sound
 * Customizable controls (including alovolt, brake alias, ESC alias, merge controls, rec speed controls, screenshot)
-* Customizable controls (including alovolt, brake alias and ESC alias)
 * Centered camera by default (disable with `nocenteredcam.inf` file)
 * Option to use lev and rec subdirs, and get unpacked res files from exe dir instead of parent dir (enable with `newdirs.inf`)
 * Death/finish delay removed
