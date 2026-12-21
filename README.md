@@ -1,15 +1,18 @@
 # Action SuperCross Windows port
 
-This is an unofficial port of Action SuperCross to Windows.
-
-## Known limitations
-
-* Editor does not work
-* Requires a DirectDraw wrapper library (e.g. DXGL)
-
 ## Changes
 
-* Customizable controls (including alovolt, brake alias and ESC alias)
+- Added opengl rendering, so fps grown higher (needs opengl.inf in dir to work)
+- Game now creates statsac.txt and state.dat times are saved instant
+- Removed low resolutions, added 1360x768 and 1600x900, reworked windowed mode
+- Minimap position setting (with minimap.inf)
+- No dgxl or ddraw needed anymore
+- Screenshot and F1+Enter screenshot maker in .PNG
+- Level editor
+- Replay speed controls (2x, 4x, 0.5x, rewind, pause)
+- Merge replays
+- Sound
+* Customizable controls (including alovolt, brake alias, ESC alias, merge controls, rec speed controls, screenshot)
 * Centered camera by default (disable with `nocenteredcam.inf` file)
 * Option to use lev and rec subdirs, and get unpacked res files from exe dir instead of parent dir (enable with `newdirs.inf`)
 * Death/finish delay removed
