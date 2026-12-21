@@ -33,6 +33,10 @@ recorder::recorder( unsigned darabszam, unsigned hangdarabszam ) {
 
 	betoltve = 0;
 	hangbetoltve = 0;
+	ucsokiadva = 0;
+	hangkov = 0;
+	utolsoRecallIndex = 0;
+	voltRecall = 0;
 
 	// Ellenorzes:
 	long hossz = sizeof( float );
@@ -79,40 +83,88 @@ void recorder::erase( long parlevel ) {
 	hangbetoltve = 0;
 	ucsokiadva = 0;
 	hangkov = 0;
+	utolsoRecallIndex = 0;
+	voltRecall = 0;
 }
 
 void recorder::rewind( void ) {
 	ucsokiadva = 0;
 	hangkov = 0;
+	utolsoRecallIndex = 0;
+	voltRecall = 0;
 }
 
-int recorder::recall( double dt, hanginfo* phinfo ) {
+void recorder::setplaybackposition( double t ) {
+	ucsokiadva = 0;
+	hangkov = 0;
+	while( hangkov < hangbetoltve &&
+			phangok[unsigned(hangkov)].t <= t )
+	hangkov++;
+	long index = Recorderszorzo*t;
+	if( index < 0 )
+		index = 0;
+	if( betoltve > 0 && index >= betoltve-1 )
+		index = betoltve-1;
+	utolsoRecallIndex = index;
+	voltRecall = 1;
+}
+
+int recorder::recall( double dt, hanginfo* phinfo, int interpolal ) {
 	if( betoltve <= 0 )
 		hiba( "recall-ban betoltve <= 0!" );
 
-	long index = Recorderszorzo*dt;
-	if( index < 0 )
-		index = 0;
+	double pozicio = Recorderszorzo*dt;
+	if( pozicio < 0 )
+		pozicio = 0;
+	if( pozicio > betoltve-1 )
+		pozicio = betoltve-1;
+
+	long index = (long)pozicio;
+	long kovetkezo = index+1;
+	if( kovetkezo >= betoltve )
+		kovetkezo = betoltve-1;
+	double arany = pozicio-index;
+
+	if( voltRecall && index < utolsoRecallIndex )
+		ucsokiadva = 0;
+	utolsoRecallIndex = index;
+	voltRecall = 1;
+
 	if( ucsokiadva ) {
 		phinfo->frekvencia = 1.0;
 		phinfo->gaz = 0;
 		return 0;
 	}
 
-	if( index >= betoltve-1 ) {
-		index = betoltve-1;
+	if( pozicio >= betoltve-1 )
 		ucsokiadva = 1;
+
+	if( interpolal ) {
+		Kor1.r.x = pk1rx[index] +
+				(pk1rx[kovetkezo]-pk1rx[index])*arany;
+		Kor1.r.y = pk1ry[index] +
+				(pk1ry[kovetkezo]-pk1ry[index])*arany;
+		Kor2.r.x = pk2rx[index] +
+				(pk2rx[kovetkezo]-pk2rx[index])*arany;
+		Kor2.r.y = pk2ry[index] +
+				(pk2ry[kovetkezo]-pk2ry[index])*arany;
+		Kor4.r.x = pk4rx[index] +
+				(pk4rx[kovetkezo]-pk4rx[index])*arany;
+		Kor4.r.y = pk4ry[index] +
+				(pk4ry[kovetkezo]-pk4ry[index])*arany;
+	}
+	else {
+		Kor1.r.x = pk1rx[index];
+		Kor1.r.y = pk1ry[index];
+		Kor2.r.x = pk2rx[index];
+		Kor2.r.y = pk2ry[index];
+		Kor4.r.x = pk4rx[index];
+		Kor4.r.y = pk4ry[index];
 	}
 
-	Kor1.r.x = pk1rx[int(index)];
-	Kor1.r.y = pk1ry[int(index)];
-	Kor2.r.x = pk2rx[int(index)];
-	Kor2.r.y = pk2ry[int(index)];
-	Kor4.r.x = pk4rx[int(index)];
-	Kor4.r.y = pk4ry[int(index)];
-	Kor2.alfa = pk2alfa[int(index)];
-	Kor1.alfa = pk1alfa[int(index)];
-	Kor4.alfa = pk4alfa[int(index)];
+	Kor2.alfa = pk2alfa[index];
+	Kor1.alfa = pk1alfa[index];
+	Kor4.alfa = pk4alfa[index];
 
 	Hatra = phatra[int(index)];
 
@@ -120,7 +172,6 @@ int recorder::recall( double dt, hanginfo* phinfo ) {
 	phinfo->gaz = pgaz[int(index)];
 	phinfo->surlseb = psurlseb[int(index)];
 	phinfo->surlero = psurlero[int(index)];
-
 
 	return 1;
 }
@@ -187,7 +238,21 @@ int recorder::gethang( double t, char* pwavindex, double* phangero,
 	}
 	return 0;
 }
+int recorder::gethangbackwards( double t, char* pwavindex,
+		double* phangero, int* pobjszam ) {
+	if( hangkov <= 0 )
+		return 0;
 
+	long index = hangkov-1;
+	if( phangok[unsigned(index)].t <= t )
+		return 0;
+
+	hangkov = index;
+	*pwavindex = phangok[unsigned(index)].wavindex;
+	*phangero = phangok[unsigned(index)].hangero;
+	*pobjszam = phangok[unsigned(index)].objszam;
+	return 1;
+}
 int recorder::getlevel( void ) {
 	return int(level);
 }

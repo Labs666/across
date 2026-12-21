@@ -488,7 +488,9 @@ void topol::save( char* filenev ) {
 	}
 
 
-	FILE* h = fopen( filenev, "wb" );
+	char utvonal[30];
+	strcpy( utvonal, createpath( filenev, "lev\\" ) );
+	FILE* h = fopen( utvonal, "wb" );
 	if( !h )
 		hiba( "topol::save-ben nem tudta nyitni file-t!: ", filenev );
 
@@ -671,7 +673,10 @@ int getbelyegheznev( unsigned long belyeg, char* nev ) {
 	intptr_t handle;
 	int done = findfirstfile( getlevfilepattern(), _A_NORMAL, &ffblk, &handle );
 	while( !done ) {
-		if( getbelyeg( ffblk.name ) == belyeg ) {
+		char utvonal[30];
+		strcpy( utvonal, createpath( ffblk.name, "lev\\" ) );
+
+		if( getbelyeg( utvonal ) == belyeg ) {
 			// Megvan level file neve:
 			strcpy( nev, ffblk.name );
 			return 1;

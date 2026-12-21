@@ -21,6 +21,8 @@ class recorder {
 
 	long betoltve;
 	int ucsokiadva;
+	long utolsoRecallIndex;
+	int voltRecall;
 	long level;
 
 	egyhang* phangok;
@@ -33,12 +35,15 @@ public:
 	~recorder( void );
 	void erase( long level );
 	void rewind( void );
-	int recall( double dt, hanginfo* phinfo );
+	void setplaybackposition( double t );
+	int recall( double dt, hanginfo* phinfo, int interpolal = 0 );
 	void store( double dt, hanginfo* phinfo );
 
 	void addhang( double t, char wavindex, double hangero, int objszam );
 	// Ha van hang, akkor igazzal ter vissza:
 	int gethang( double t, char* pwavindex, double* phangero, int* pobjszam );
+	int gethangbackwards( double t, char* pwavindex, double* phangero,
+			int* pobjszam );
 
 	int getlevel( void );
 	// demo eseten resource file-bol nyit:

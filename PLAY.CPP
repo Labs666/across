@@ -242,8 +242,16 @@ static void setglobals( int res, double fakt ) {
 		Displaysizey = 480;
 	}
 	if ( res == 5 ) {
+		Displaysizex = 1600;
+		Displaysizey = 900;
+	}
+	if( res == 6 ) {
 		Displaysizex = 1920;
 		Displaysizey = 1080;
+	}
+	if( res == 7 ) {
+		Displaysizex = 1360;
+		Displaysizey = 768;
 	}
 	if( Displaysizex < 1 )
 		hiba( "palyabe-ben Displaysizex < 1!" );
@@ -284,15 +292,52 @@ static void setglobals( int res, double fakt ) {
 		Config.viewxtolas = 320;
 	}
 	if (res == 5) {
+		Config.viewxsize = 333;
+		Config.viewysize = 133;
+		Config.viewxorig = 50;
+		Config.viewyorig = 0;
+		Config.viewxtolas = 0;
+	}
+	if( res == 6 ) {
 		Config.viewxsize = 400;
 		Config.viewysize = 160;
 		Config.viewxorig = 60;
 		Config.viewyorig = 0;
 		Config.viewxtolas = 0;
 	}
+	if( res == 7 ) {
+		Config.viewxsize = 283;
+		Config.viewysize = 114;
+		Config.viewxorig = 43;
+		Config.viewyorig = 0;
+		Config.viewxtolas = 0;
+	}
+	FILE* h = fopen( "minimap.inf", "rt" );
+	if( h ) {
+		int pozicio = 0;
+		if( fscanf( h, "%d", &pozicio ) == 1 ) {
+			int minimapMargo = Displaysizex * 60 / 1920;
+
+			if( pozicio == 1 ) {
+				Config.viewxorig = minimapMargo + 1;
+				Config.viewxtolas = 0;
+			}
+			else if( pozicio == 2 ) {
+				Config.viewxorig =
+			(Displaysizex - Config.viewxsize) / 2;
+				Config.viewxtolas = 0;
+			}
+			else if( pozicio == 3 ) {
+				Config.viewxorig =
+					Displaysizex - Config.viewxsize - minimapMargo - 1;
+				Config.viewxtolas = 0;
+			}
+		}
+		fclose( h );
+	}
 	//Config.zoom = 10;
 	// Minel nagyobb zoom, annal nagyobb resz latszik ablakban:
-	if( res == 5 )
+	if( res == 5 || res == 6 || res == 7 )
 		Config.zoom = 0.28*Aranyx*0.75;
 	else if( res == 3 || res == 4 )
 		Config.zoom = 0.28*Aranyx*0.5;
@@ -460,6 +505,7 @@ static void idoelintezes( long ido, char* valasz1, char* valasz2, char* valasz3,
 		pidok->idok[0] = ido;
 		pidok->nevindexek[0] = State->jatekos;
 		strcat( valasz2, "Best Time!" );
+		State->save();
 		return;
 	}
 	// Tablan van mar mas ido is:
@@ -504,6 +550,7 @@ static void idoelintezes( long ido, char* valasz1, char* valasz2, char* valasz3,
 			}
 		}
 	}
+	State->save();
 }
 
 void replaykorny( void ) {
@@ -524,7 +571,8 @@ void replayjelenlegi( void ) {
 	while( 1 ) {
 		int parreplay = 1;
 		Korny->prec->rewind();
-		if( lejatszo( Korny->pleiro, &Korny->st, Korny->prec, parreplay ) )
+		if( lejatszo( Korny->pleiro, &Korny->st, Korny->prec, parreplay )
+			|| ReplaySnapEnabled )
 			return;
 	}
 }
