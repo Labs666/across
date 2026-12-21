@@ -6,9 +6,10 @@ static LRESULT CALLBACK WndProc( HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM
 
 static HINSTANCE ghInstance = 0;
 HWND GhWnd = 0;
+int WindowedMode = 0;
 
 static char szAppName[] = "Action SuperCross 1.2";
-static char szCaption[] = "Across 1.2 Win port [06.09.24]";
+static char szCaption[] = "Across 1.2 Win port [2026.dec.16]";
 
 static int GameLoop = 0;
 
@@ -59,13 +60,15 @@ int PASCAL WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 	ghInstance = hInstance;
 
+	WindowedMode = (access( "windowed.inf", 0 ) == 0);
+
 	//GhWnd = CreateWindowEx( WS_EX_TOPMOST, szAppName, szCaption, WS_POPUP,
 	//						0, 0, 600, 400,
 	//						(HWND)NULL, (HMENU)NULL, hInstance, (LPVOID)NULL );
 
 	// DirectDraw-hoz ez volt:
 	GhWnd = CreateWindowEx( 0, szAppName,
-   						szCaption, WS_POPUP,
+   						szCaption, WindowedMode ? WS_OVERLAPPEDWINDOW : WS_POPUP,
 							0, 0, 320, 200,
 							(HWND)NULL, (HMENU)NULL,
                      hInstance, (LPVOID)NULL );
@@ -132,11 +135,11 @@ static LRESULT CALLBACK WndProc( HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 			//GameLoop = wParam;
 			break;
 		case WM_USER+1000:
-			//ShowCursor( FALSE );
+			ShowCursor( FALSE );
 			break;
 		case WM_DESTROY:
 			GameLoop = 0;
-			//ShowCursor( TRUE );
+			ShowCursor( TRUE );
 			PostQuitMessage( 0 );
 			break;
 		// Billentyuzet uzenetek:
@@ -152,6 +155,8 @@ static LRESULT CALLBACK WndProc( HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 				if (raw.data.keyboard.Message == WM_KEYDOWN || raw.data.keyboard.Message == WM_SYSKEYDOWN)
 				{
 					mk_wmkeydown(raw.data.keyboard.MakeCode);
+					if (raw.data.keyboard.VKey == VK_DELETE)
+						mk_wmchar(MK_DEL);
 					if (raw.data.keyboard.MakeCode == SCAN_ENTER) {
 						mk_wmchar(MK_ENTER);
 					}
@@ -163,13 +168,25 @@ static LRESULT CALLBACK WndProc( HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 			}
 			break;
 		}
+		case WM_KEYDOWN:
+		case WM_SYSKEYDOWN: {
+			int kod = (lParam >> 16) & 0xFF;
+			mk_wmstatekeydown( kod );
+			break;
+		}
+
+		case WM_KEYUP:
+		case WM_SYSKEYUP: {
+			int kod = (lParam >> 16) & 0xFF;
+			mk_wmstatekeyup( kod );
+			break;
+		}
 		case WM_CHAR:
 			if (wParam != 10 && wParam != MK_ENTER)
 			{
 				mk_wmchar( wParam );
 			}
 			break;
-		case WM_SYSKEYDOWN:
 		case WM_SYSCHAR:
 			// Disable Windows beep sound and Alt menu
 			return 0;

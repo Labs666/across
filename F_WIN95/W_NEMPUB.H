@@ -21,6 +21,8 @@ void szovegki( int y, const char* szoveg ); // torlendo:
 void mk_init( void );
 void mk_wmkeydown( int kod );
 void mk_wmkeyup( int kod );
+void mk_wmstatekeydown( int kod );
+void mk_wmstatekeyup( int kod );
 void mk_wmchar( int kod );
 
 

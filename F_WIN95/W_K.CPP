@@ -6,6 +6,7 @@ static int* Tomb = NULL;
 static int Buffsize = 30;
 static int* Buffer = NULL;
 static int Charszam = 0;
+static int F1EnterPending = 0;
 
 void mk_init( void ) {
 	if( Tomb )
@@ -74,11 +75,24 @@ char mk_getkey(void) {
 	}
 }
 
+void mk_wmstatekeydown( int kod ) {
+	if( kod >= 0 && kod < Maxkod )
+		Tomb[kod] = 1;
+}
+
+void mk_wmstatekeyup( int kod ) {
+	if( kod >= 0 && kod < Maxkod )
+		Tomb[kod] = 0;
+}
 
 // Kovetkezo billentyu fuggvenyek nem publikusak:
 void mk_wmkeydown( int kod ) {
 	if( kod >= 0 && kod < Maxkod )
 		Tomb[kod] = 1;
+	if (kod == SCAN_ENTER && Tomb[SCAN_F1])
+		F1EnterPending = 1;
+	if( kod == SCAN_ESC )
+		mk_wmchar( MK_ESC );
 	if( kod == SCAN_UP )
 		mk_wmchar( MK_UP );
 	if( kod == SCAN_DOWN )
@@ -91,6 +105,12 @@ void mk_wmkeydown( int kod ) {
 		mk_wmchar( MK_PGUP );
 	if( kod == SCAN_PGDOWN )
 		mk_wmchar( MK_PGDOWN );
+}
+
+int mk_takef1enter(void) {
+	int eredmeny = F1EnterPending;
+	F1EnterPending = 0;
+	return eredmeny;
 }
 
 void mk_wmkeyup( int kod ) {

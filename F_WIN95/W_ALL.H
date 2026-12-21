@@ -1,4 +1,3 @@
-
 #define  STRICT
 #include <windows.h>
 #include	<mmsystem.h>
@@ -9,8 +8,6 @@
 #include <io.h>
 
 #define W_95
-
-#include	"ddraw.h"
 
 #include "w_nempub.h"
 
