@@ -187,17 +187,22 @@ void kidigit( char* time1, double time2d, unsigned char szin1,
 		Kozdx = 24,
 		Koztesdx = 364;
 
-		if (res == 3)
-			// 400
-			y = 340;
-		else if (res == 4)
-			// 480
-			y = 420;
-		else {
-			// 1080
-			y = 1020;
-			Koztesdx = 1660;
-		}
+	if( res == 3 )
+		y = 340;
+	else if( res == 4 )
+		y = 420;
+	else if( res == 5 ) {
+		y = 840;
+		Koztesdx = 1340;
+	}
+	else if( res == 6 ) {
+		y = 1020;
+		Koztesdx = 1660;
+	}
+	else if( res == 7 ) {
+		y = 708;
+		Koztesdx = 1100;
+	}
 
 		Digitxsize = Digdx*7+Kozdx*4+Koztesdx,
 		Digitysize = 2*Vonalfugghossz+5;

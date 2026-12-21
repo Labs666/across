@@ -24,6 +24,7 @@ kornyezet::kornyezet( void ) {
 		negymegas = 1;
 
 	prec = NULL;
+	prec2 = NULL;
 	pleiro = NULL;
 
 	ppic_fomenu = NULL;
@@ -235,9 +236,11 @@ kornyezet::kornyezet( void ) {
 
 	if( negymegas ) {
 		{ prec = NEW(recorder*) recorder( 7185, 1500 ); }
+		{ prec2 = NEW(recorder*) recorder( 7185, 1500 ); }
 	}
 	else {
 		{ prec = NEW(recorder*) recorder( 14370, 3000 ); }
+		{ prec2 = NEW(recorder*) recorder( 14370, 3000 ); }
 	}
 
 

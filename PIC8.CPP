@@ -977,7 +977,8 @@ void blt8( pic8* pd, pic8* ps, int x, int y,
 	int xmeret = x2-x1+1;
 	int dfy = y;
 	for( int fy = y1; fy <= y2; fy++ ) {
-		bytecopy( &pd->sormuttomb[dfy++][x], &ps->sormuttomb[fy][x1], xmeret );
+		bytecopy( &pd->sormuttomb[dfy++][x],
+				&ps->sormuttomb[fy][x1], xmeret );
 	}
 }
 

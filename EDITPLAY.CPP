@@ -9,10 +9,14 @@ void editplay( void ) {
 	if( Ptop->hibas )
 		return;
 
-	palyabe( -1, getbelyeg( State->editfilenev ) );
+	char utvonal[30];
+	strcpy( utvonal, createpath( State->editfilenev, "lev\\" ) );
+	palyabe( -1, getbelyeg( utvonal ) );
 	int parreplay = 0;
 	Korny->prec->erase( 1 );
 	lejatszo( Korny->pleiro, &Korny->st, Korny->prec, parreplay );
+	Mute = 1;
+	nullazhangot();
 
 	mk_emptychar();
 
@@ -20,6 +24,7 @@ void editplay( void ) {
 	setresdd( 4 ); // 640x480
 	Korny->pal_editor->set();
 	initmou( 640, 480 );
+	setresolmou( 4 );
 
 	// Megprobaljuk kozepre hozni egeret:
 	for( int i = 0; i < 1000; i++ )

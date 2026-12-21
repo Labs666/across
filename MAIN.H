@@ -14,6 +14,7 @@ extern int Sajatugras; // Ha 1, akkor left->pozitiv forgas
 extern int Otszoros; // Ha igaz, mindig otszor rakja ki palyat
 extern int Dupladuplabuffer; // Ha igaz duplan huzza az idot (Win95)
 extern int Snapenabled; // Ha igaz, akkor m-re kiment egy kepet
+extern int ReplaySnapEnabled;
 
 extern int Centeredcam;
 extern int Newdirs;

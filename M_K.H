@@ -5,6 +5,7 @@ void mk_emptychar( void );
 int mk_kbhit( void );
 char mk_getkey( void );
 int mk_getstate( int kod );
+int mk_takef1enter(void);
 
 #ifdef W_95
 
@@ -17,14 +18,14 @@ int mk_getstate( int kod );
 #define MK_PGUP   (33)
 #define MK_PGDOWN (34)
 #define MK_BACKSPACE (8)
-#define MK_DEL    (46)
+#define MK_DEL    (127)
 #define MK_COMMA  (188)
 
 #define MK_STATE_S (83)
 #define MK_STATE_T (84)
 #define MK_STATE_V (86)
 #define MK_STATE_M (77) // Ezt meg nem irtam be (Snapshothoz)
-#define MK_STATE_I (73)
+#define MK_STATE_I (23)
 #define MK_STATE_N (78)
 
 #define SCAN_ESC     (1)
@@ -37,8 +38,17 @@ int mk_getstate( int kod );
 #define SCAN_PGDOWN (81)
 #define SCAN_SPACE  (57)
 #define SCAN_T      (20)
+#define SCAN_S      (31)
 #define SCAN_V      (47)
 #define SCAN_NUMPAD0 (82)
+#define SCAN_F1     (59)
+#define SCAN_1       (2)
+#define SCAN_2       (3)
+#define SCAN_3       (4)
+#define SCAN_4       (5)
+#define SCAN_5       (6)
+#define SCAN_Q      (16)
+#define SCAN_W      (17)
 
 #else
 

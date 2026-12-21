@@ -67,6 +67,7 @@ public:
 	//unsigned long belyegpszak;
 
 	recorder* prec;
+	recorder* prec2;
 
 	char legjobbido[10];
 

@@ -1,5 +1,31 @@
 #include	"all.h"
 
+static int editfileislocked( const char* filenev ) {
+	FILE* h = fopen( createpath( filenev, "lev\\" ), "rb" );
+	if( !h )
+		return 0;
+
+	char ver[5];
+	double belyeg = 0.0;
+	double lezartertek = 0.0;
+	int lezart = 0;
+
+	int ok = fread( ver, 1, 5, h ) == 5 &&
+		strncmp( ver, "POT06", 5 ) == 0 &&
+		fseek( h, 4, SEEK_CUR ) == 0 &&
+		fread( &belyeg, 1, sizeof( belyeg ), h ) == sizeof( belyeg ) &&
+		fseek( h, 2 * sizeof( double ), SEEK_CUR ) == 0 &&
+		fread( &lezartertek, 1, sizeof( lezartertek ), h ) ==
+			sizeof( lezartertek );
+
+	fclose( h );
+
+	if( ok && lezartertek + belyeg > 20000.0 )
+		lezart = 1;
+
+	return lezart;
+}
+
 static const unsigned short Save_as_box_szin = 215, Save_as_szelszin = 0;
 
 static unsigned short Openlistaszin = 173, Openlistainvszin = 205;
@@ -35,23 +61,23 @@ static void betolt( char* nev ) {
 	strcpy( tmp, nev );
 	strcat( tmp, ".lev" );
 
-	delete Ptop;
-	Ptop = new topol( tmp, 1 );
-
-	Valtozott = 0;
 	if( strlen( tmp ) > 12 )
 		hiba( "betolt-ben strlen( tmp ) > 12!" );
-	strcpy( State->editfilenev, tmp );
-	if( Ptop->lezart ) {
-		char szoveg[40];
+
+	topol* ujtop = new topol( tmp, 1 );
+	if( ujtop->lezart ) {
+		char szoveg[100];
 		sprintf( szoveg, "The file '%s' is locked, you cannot edit it!",
-											State->editfilenev );
+											tmp );
 		dialog( szoveg );
-		delete Ptop;
-		Ptop = new topol;
-		Valtozott = 0;
-		State->editfilenev[0] = 0;
+		delete ujtop;
+		return;
 	}
+
+	delete Ptop;
+	Ptop = ujtop;
+	Valtozott = 0;
+	strcpy( State->editfilenev, tmp );
 
 	// Most megnezzuk hogy nincs-e tul sok pontja palyanak:
 	Ptop->checklevelforsarvari();
@@ -266,7 +292,7 @@ void tolt_open( void ) {
 		}
 		int ujx = 0, ujy = 0;
 		getmou( &ujx, &ujy );
-		if( ujx != Moux && ujy != Mouy ) {
+		if( ujx != Moux || ujy != Mouy ) {
 			push();
 			Moux = ujx;
 			Mouy = ujy;
@@ -454,7 +480,7 @@ void kivalasztkezdetit( void ) {
 		}
 		int ujx = 0, ujy = 0;
 		getmou( &ujx, &ujy );
-		if( ujx != Moux && ujy != Mouy ) {
+		if( ujx != Moux || ujy != Mouy ) {
 			push();
 			Moux = ujx;
 			Mouy = ujy;
@@ -520,7 +546,7 @@ int tolt_save_as( int lokkolhato ) {
 	pop();
 
 	mk_emptychar();
-	char nev[10] = "";
+	char nev[15] = "";
 	int i = 0;
 	int egerballevoltnyomva = 0;
 	int egerjobblevoltnyomva = 0;
@@ -540,6 +566,7 @@ int tolt_save_as( int lokkolhato ) {
 			strcpy( tmp, nev );
 			tmp[i] = 0;
 			Pabc2->write( Pscr8, 290+Pabc1->len( tmp ), 255, "-" );
+			editorfrissit();
 		}
 		while( mk_kbhit() ) {
 			int c = mk_getextchar();
@@ -551,7 +578,7 @@ int tolt_save_as( int lokkolhato ) {
 				// Most mentunk:
 				// Eloallitjuk nevet:
 				strcat( nev, ".lev" );
-				if( access( nev, 0 ) == 0 )
+				if( access( createpath( nev, "lev\\" ), 0 ) == 0 )
 					if( dialog( "File exists, overwrite?", nev,
 										"GOMBOK", "Yes", "No" ) == 1 )
 						return 0;
@@ -636,7 +663,7 @@ int tolt_save_as( int lokkolhato ) {
 				// Most mentunk:
 				// Eloallitjuk nevet:
 				strcat( nev, ".lev" );
-				if( access( nev, 0 ) == 0 )
+				if( access( createpath( nev, "lev\\" ), 0 ) == 0 )
 					if( dialog( "File exists, overwrite?", nev,
 										"GOMBOK", "Yes", "No" ) == 1 )
 					continue;
@@ -669,7 +696,7 @@ int tolt_save_as( int lokkolhato ) {
 
 										"GOMBOK", "Yes", "No" ) == 1 )
 						return 0;
-				if( access( nev, 0 ) == 0 )
+				if( access( createpath( nev, "lev\\" ), 0 ) == 0 )
 					if( dialog( "File exists, overwrite?", nev,
 										"GOMBOK", "Yes", "No" ) == 1 )
 						return 0;
@@ -682,7 +709,7 @@ int tolt_save_as( int lokkolhato ) {
 		}
 		int ujx = 0, ujy = 0;
 		getmou( &ujx, &ujy );
-		if( ujx != Moux && ujy != Mouy ) {
+		if( ujx != Moux || ujy != Mouy ) {
 			push();
 			Moux = ujx;
 			Mouy = ujy;
@@ -708,6 +735,7 @@ void change_level_name( void ) {
 	Pscr8->line( x1, y1, x1, y2, Save_as_szelszin );
 	Pscr8->line( x2, y1, x2, y2, Save_as_szelszin );
 	Pabc2->writekozep( Pscr8, (x2+x1)/2, 220, "Type in the name of the level and press ENTER, or press ESC to cancel!" );
+	pop();
 
 	mk_emptychar();
 	char nev[100];
@@ -720,9 +748,21 @@ void change_level_name( void ) {
 		strcpy( tmp, nev );
 		tmp[i] = 0;
 		Pabc2->write( Pscr8, 300+Pabc1->len( tmp ), 255, "-" );
-		int c = mk_getextchar();
+		editorfrissit();
+		int c = -1;
+		if( mk_kbhit() )
+			c = mk_getextchar();
+
+		int ujx = 0, ujy = 0;
+		getmou( &ujx, &ujy );
+		if( ujx != Moux || ujy != Mouy ) {
+			Moux = ujx;
+			Mouy = ujy;
+			editorfrissit();
+		}
+		if( c < 0 )
+			continue;
 		if( c == MK_ESC ) {
-			pop();
 			return;
 		}
 		if( c == MK_ENTER ) {
@@ -730,7 +770,6 @@ void change_level_name( void ) {
 				continue;
 			strcpy( Ptop->levelname, nev );
 			Valtozott = 1;
-			pop();
 			return;
 		}
 		if( ( c >= 'A' && c <= 'Z' ) ||

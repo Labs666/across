@@ -25,6 +25,7 @@ extern int Tool;
 extern int Moux, Mouy;
 void push( void ); // levesz
 void pop( void );  // feltesz
+void editorfrissit( void );
 
 void invalidate( void );
 void invalidateegesz( void );

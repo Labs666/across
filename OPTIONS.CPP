@@ -104,20 +104,17 @@ static void setresolution( void ) {
 	//Korny->pal_times->set();
 	// Valasztas:
 	if( Win_95 ) {
-		// WIN95-os valasztas:
-		val.szam = 5;
+		val.szam = 4;
 
 		val.kur = -1;
-		if( State->res == 1 )
-			val.kur = 0;
-		if( State->res == 2 )
-			val.kur = 1;
-		if( State->res == 3 )
-			val.kur = 2;
 		if( State->res == 4 )
+			val.kur = 0;
+		if( State->res == 7 )
+			val.kur = 1;
+		if( State->res == 5 )
+			val.kur = 2;
+		if( State->res == 6 )
 			val.kur = 3;
-		if (State->res == 5)
-			val.kur = 4;
 		if( val.kur < 0 )
 			hiba( "setresolution-ban val.kur < 0!" );
 
@@ -129,32 +126,24 @@ static void setresolution( void ) {
 		val.pabc = Korny->pabc_times;
 		val.escelheto = 1;
 
-		strcpy( Korny->rubrikak[0], "320x200" );
-		strcpy( Korny->rubrikak[1], "320x240" );
-		strcpy( Korny->rubrikak[2], "640x400" );
-		strcpy( Korny->rubrikak[3], "640x480" );
-		strcpy( Korny->rubrikak[4], "1920x1080" );
+		strcpy( Korny->rubrikak[0], "640x480" );
+		strcpy( Korny->rubrikak[1], "1360x768" );
+		strcpy( Korny->rubrikak[2], "1600x900" );
+		strcpy( Korny->rubrikak[3], "1920x1080" );
 
 		int eredmeny = val.valassz( Korny->pal_times );
 
 		if( eredmeny < 0 )
 			return;
 
-		if( eredmeny == 0 ) {
-			State->res = 1;
-		}
-		if( eredmeny == 1 ) {
-			State->res = 2;
-		}
-		if( eredmeny == 2 ) {
-			State->res = 3;
-		}
-		if( eredmeny == 3 ) {
+		if( eredmeny == 0 )
 			State->res = 4;
-		}
-		if (eredmeny == 4) {
+		if( eredmeny == 1 )
+			State->res = 7;
+		if( eredmeny == 2 )
 			State->res = 5;
-		}
+		if( eredmeny == 3 )
+			State->res = 6;
 	}
 	else {
 		// DOS-os valasztas:
@@ -258,6 +247,15 @@ static void setcontrols() {
 		"Timer",
 		"Minimap",
 		"ESC alias",
+		"Merge player 1",
+		"Merge player 2",
+		"Snapshot",
+		"Sound On/Off",
+		"Replay speed 2x",
+		"Replay speed 4x",
+		"Replay speed 0.5x",
+		"Replay rewind",
+		"Replay pause",
 	};
 	int currkey = 0;
 	while (1) {
@@ -308,9 +306,35 @@ static void setcontrols() {
 		else if (currkey == 9) {
 			State->escalias = c;
 		}
-
+		else if (currkey == 10) {
+			State->replaycamera1 = c;
+		}
+		else if (currkey == 11) {
+			State->replaycamera2 = c;
+		}
+		else if (currkey == 12) {
+			State->snapshot = c;
+		}
+		else if (currkey == 13) {
+			State->soundtoggle = c;
+		}
+		else if (currkey == 14) {
+			State->replay2x = c;
+		}
+		else if (currkey == 15) {
+			State->replay4x = c;
+		}
+		else if (currkey == 16) {
+			State->replayHalf = c;
+		}
+		else if (currkey == 17) {
+			State->replayReverse = c;
+		}
+		else if (currkey == 18) {
+			State->replayPause = c;
+		}
 		currkey++;
-		if (currkey == 10)
+		if (currkey == 19)
 			return;
 	}
 }
@@ -404,14 +428,14 @@ static double setsoundvolume( double volume ) {
 		val.pabc = Korny->pabc_playmenu;
 		val.escelheto = 1;
 
-		if( State->res == 1 )
-			strcpy( Korny->rubrikak[0], "Video mode 320x200" );
-		if( State->res == 2 )
-			strcpy( Korny->rubrikak[0], "Video mode 320x240" );
-		if( State->res == 3 )
-			strcpy( Korny->rubrikak[0], "Video mode 640x400" );
 		if( State->res == 4 )
-			strcpy( Korny->rubrikak[0], "Video mode 640x480" );
+			strcpy( Korny->rubrikak[1], "Video mode: 640x480" );
+		if( State->res == 5 )
+			strcpy( Korny->rubrikak[1], "Video mode: 1600x900" );
+		if( State->res == 6 )
+			strcpy( Korny->rubrikak[1], "Video mode: 1920x1080" );
+		if( State->res == 7 )
+			strcpy( Korny->rubrikak[1], "Video mode: 1360x768" );
 
 		strcpy( Korny->rubrikak[1], "Bike Size    (Play)" );
 		strcpy( Korny->rubrikak[2], "Bike Size (Replay)" );
@@ -473,7 +497,11 @@ void options( void ) {
 		if( State->res == 4 )
 			strcpy( Korny->rubrikak[1], "Video mode:     640x480" );
 		if (State->res == 5)
-			strcpy(Korny->rubrikak[1], "Video mode:  1920x1080");
+			strcpy(Korny->rubrikak[1], "Video mode:  1600x900");
+		if( State->res == 6 )
+			strcpy( Korny->rubrikak[1], "Video mode: 1920x1080" );
+		if( State->res == 7 )
+			strcpy( Korny->rubrikak[1], "Video mode: 1360x768" );
 
 		strcpy( Korny->rubrikak[2], "Bike Size:" );
 		// Kirajzoljuk kis size teglalapot:

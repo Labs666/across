@@ -22,6 +22,32 @@ kiskep::kiskep( char* pic8nev ) {
 	DELETE ppic; }
 }
 
+kiskep::kiskep( const kiskep* forras, const unsigned char* szinatiras ) {
+	if( !forras || !szinatiras )
+		hiba( "kiskep masolatnal hianyzo adat!" );
+
+	lyuk = forras->lyuk;
+	xsize = forras->xsize;
+	ysize = forras->ysize;
+	hossz = forras->hossz;
+
+	{ tomb = NEW(unsigned char*) unsigned char[unsigned(hossz)]; }
+	if( !tomb )
+		uzenet( "memory!" );
+
+	for( int y = 0; y < ysize; y++ ) {
+		for( int x = 0; x < xsize; x++ ) {
+			unsigned char szin = forras->tomb[y*256+x];
+			if( szin != lyuk ) {
+				unsigned char ujSzin = szinatiras[szin];
+				if( ujSzin != lyuk )
+					szin = ujSzin;
+			}
+			tomb[y*256+x] = szin;
+		}
+	}
+}
+
 kiskep::~kiskep( void ) {
 	if( tomb )
 		DELETE tomb; }

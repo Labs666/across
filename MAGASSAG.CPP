@@ -194,8 +194,11 @@ hat* magassag::getoszlopfirsthat( int x ) {
 
 void magassag::initoszlop( int x ) {
 	#ifdef TEST
-		if( x < 0 || x >= xsize )
-			hiba( "magassag::initoszlop-ban x < 0 || x >= xsize!" );
+		if( x < 0 || x >= xsize ) {
+			char szoveg[100];
+			sprintf( szoveg, "magassag::initoszlop x=%d, xsize=%d", x, xsize );
+			hiba( szoveg );
+		}
 	#endif
 	pcurhat = oszlopok[x];
 }

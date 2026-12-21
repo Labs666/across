@@ -39,29 +39,41 @@ static int Egerkint = 0;
 
 int Moux = 0, Mouy = 0, Kozelvan = 0;
 
-static void elintezegymousepixelt( int x , int y ) {
-	if( x < 0 || y < 0 || x > 639 || y > 479 )
+static void elintezegymousepixelt( pic8* ppic, int x, int y, int sy ) {
+	int py = sy-1-y;
+	if( x < 0 || x >= ppic->getxsize() || py < 0 || py >= sy )
 		return;
-	unsigned char szin = Editbuffer->gpixel( x, y );
+
+	unsigned char szin = ppic->gpixel( x, py );
 	szin += 128;
-	Editbuffer->ppixel( x, y, szin );
-	Pscr8->ppixel( x, y, szin );
+	ppic->ppixel( x, py, szin );
 }
 
-static void egeretrajzolja( void ) {
+static void egeretrajzolja( pic8* ppic, int sy ) {
 	int sugar = 4;
 	for( int i = -sugar; i <= sugar; i++ ) {
 		if( Kozelvan ) {
-			elintezegymousepixelt( Moux+i, Mouy+i );
+			elintezegymousepixelt( ppic, Moux+i, Mouy+i, sy );
 			if( i != 0 )
-				elintezegymousepixelt( Moux+i, Mouy-i );
+				elintezegymousepixelt( ppic, Moux+i, Mouy-i, sy );
 		}
 		else {
-			elintezegymousepixelt( Moux+i, Mouy );
+			elintezegymousepixelt( ppic, Moux+i, Mouy, sy );
 			if( i != 0 )
-				elintezegymousepixelt( Moux, Mouy+i );
+				elintezegymousepixelt( ppic, Moux, Mouy+i, sy );
 		}
 	}
+}
+
+void editorfrissit( void ) {
+	int sx = 0, sy = 0;
+	unsigned char** sorok = lockbackbuffer( &sx, &sy );
+	pic8 backbuffer( sx, sy, sorok );
+	for( int y = 0; y < sy; y++ )
+		memcpy( backbuffer.getptr( sy - 1 - y ), Pscr8->getptr( y ), sx );
+	if( Egerkint )
+		egeretrajzolja( &backbuffer, sy );
+	unlockbackbuffer();
 }
 
 // Egeret leveszi kepernyorol:
@@ -69,8 +81,7 @@ void push( void ) {
 	if( !Egerkint )
 		hiba( "push-ban !Egerkint!" );
 	Egerkint = 0;
-
-	egeretrajzolja();
+	editorfrissit();
 }
 
 // Egeret felteszi kepernyore:
@@ -78,8 +89,7 @@ void pop( void ) {
 	if( Egerkint )
 		hiba( "pop-ban Egerkint!" );
 	Egerkint = 1;
-
-	egeretrajzolja();
+	editorfrissit();
 }
 
 // TOOLHELP TOOLHELP TOOLHELP TOOLHELP TOOLHELP TOOLHELP
@@ -169,6 +179,9 @@ static void editbe_balmenu( void ) {
 	int x = 66;
 	int y = Savy + 5*Menudy+15;
 	Editbuffer->line( x, y, x+6, y, 247 );
+	int exitX = 5;
+	int exitY = Savy + 15;
+	Editbuffer->line( exitX, exitY, exitX+6, exitY, 247 );
 }
 
 static void ujrarajzol( int egesz ) {
@@ -271,7 +284,10 @@ void editor( void ) {
 		Pabc2->settav( 1 );
 	}
 
-	setresdd( 4 ); // 640x480
+	pic8* regiPscr8 = Pscr8;
+	setresdd( 4 );
+	pic8* editorPscr8 = NEW(pic8*) pic8( 640, 480 );
+	Pscr8 = editorPscr8;
 
 	//Korny->pal_editor->tomb[39*3] = 0;
 	//Korny->pal_editor->tomb[39*3+1] = 0;
@@ -283,6 +299,7 @@ void editor( void ) {
 		initmou( 640, 480 );
 	} */
 	initmou( 640, 480 );
+	setresolmou( 4 );
 	setmou( 320, 240 );
 	getmou( &Moux, &Mouy );
 
@@ -315,31 +332,42 @@ void editor( void ) {
 			sprintf( tmp, "You have completed %d level so far.", hanypalyavanmeg() );
 		dialog( "You must complete at least 5 levels before you can use the editor!",
 				tmp );
+		setresdd( State->res );
+		Pscr8 = regiPscr8;
+		DELETE editorPscr8; }
 		return;
 	}
 
 	// Beolvassuk file-t:
-	kivalasztkezdetit();
+	while( 1 ) {
+		kivalasztkezdetit();
 
-	if( State->editfilenev[0] == 0 ) {
-		Ptop = new topol;
-		Valtozott = 0;
-	}
-	else {
-		Ptop = new topol( State->editfilenev, 1 );
-		if( Ptop->lezart ) {
-			char szoveg[40];
+		if( State->editfilenev[0] == 0 ) {
+			Ptop = new topol;
+			Valtozott = 0;
+			break;
+		}
+
+		topol* ujtop = new topol( State->editfilenev, 1 );
+		if( ujtop->lezart ) {
+			char szoveg[100];
 			sprintf( szoveg, "The file '%s' is locked, you cannot edit it!",
 												State->editfilenev );
 			dialog( szoveg );
-			delete Ptop;
-			Ptop = new topol;
-			Valtozott = 0;
+			push();
+			editbe_balmenu();
+			blt8( Pscr8, Editbuffer );
+			pop();
+
+			delete ujtop;
 			State->editfilenev[0] = 0;
+			continue;
 		}
 
-		// Most megnezzuk hogy nincs-e tul sok pontja palyanak:
+		Ptop = ujtop;
+
 		Ptop->checklevelforsarvari();
+		break;
 	}
 
 	// Alaphelyzetbe allitunk egy-ket valtozot:
@@ -366,6 +394,16 @@ void editor( void ) {
 				if( Tool == T_CREATE_VERT )
 					t_create_vert_esc();
 			}
+			if( c == 'e' || c == 'E' ) {
+				if( !(Pgy || Pker || Zoomfogva || Egypont) ) {
+					if( menu_exit() ) {
+						setresdd( State->res );
+						Pscr8 = regiPscr8;
+						DELETE editorPscr8; }
+						return;
+					}
+				}
+			}
 			if( c == ' ' )
 				if( Tool == T_CREATE_VERT )
 					t_create_vert_space();
@@ -390,17 +428,19 @@ void editor( void ) {
 		}
 		// Megnezzuk eger gombok lemenetelet:
 		int balnyomva = 0;
-		if( getbutbmou() && !egerballevoltnyomva ) {
+		if( getbutbmou() ) {
+			if( !egerballevoltnyomva )
+				balnyomva = 1;
 			egerballevoltnyomva = 1;
-			balnyomva = 1;
 		}
 		else {
 			egerballevoltnyomva = 0;
 		}
 		int jobbnyomva = 0;
-		if( getbutjmou() && !egerjobblevoltnyomva ) {
+		if( getbutjmou() ) {
+			if( !egerjobblevoltnyomva )
+				jobbnyomva = 1;
 			egerjobblevoltnyomva = 1;
-			jobbnyomva = 1;
 		}
 		else {
 			egerjobblevoltnyomva = 0;
@@ -427,8 +467,12 @@ void editor( void ) {
 					if( Savy + i*Menudy <= ujy && ujy < Savy + (i+1)*Menudy ) {
 						// i-edik gombot lenyomtak menuben:
 						if( i == 0 && balnyomva )
-							if( menu_exit() )
+							if( menu_exit() ) {
+								setresdd( State->res );
+								Pscr8 = regiPscr8;
+								DELETE editorPscr8; }
 								return;
+							}
 						if( i == 0 && jobbnyomva )
 							menuhelp_exit();
 

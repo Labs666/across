@@ -9,5 +9,6 @@ public:
 	int xsize, ysize;
 	long hossz;
 	kiskep( char* pic8nev );
+	kiskep( const kiskep* forras, const unsigned char* szinatiras );
 	~kiskep( void );
 };

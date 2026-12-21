@@ -60,8 +60,126 @@ int veletlen( void ) {
 	return sum;
 }
 
+static int valasszmergeplay( int szam, const char* felirat, int kezdo ) {
+	blt8( Korny->picbuffer, Korny->ppic_saveplay );
+	Korny->pabc_saveplay->write( Korny->picbuffer, 20, 2*SM-24, felirat );
+
+	valaszt val;
+	val.szam = szam;
+	val.kur = kezdo;
+	val.egykepen = 6;
+	val.x0 = 50;
+	val.y0 = 40;
+	val.dy = 25;
+	val.hatter = Korny->picbuffer;
+	val.pabc = Korny->pabc_playmenu;
+	val.escelheto = 1;
+
+	return val.valassz( Korny->pal_saveplay, 0, 1 );
+}
+
+static void mergereplays( void ) {
+	find_t ffblk;
+	int done;
+	intptr_t handle;
+	done = findfirstfile( getrecfilepattern(), _A_NORMAL, &ffblk, &handle );
+	int replayDb = 0;
+	while( !done && replayDb < MAXRUBRIKASZAM ) {
+		char* nev = Korny->rubrikak[replayDb];
+		strcpy( nev, ffblk.name );
+		int i = 0;
+		while( nev[i] != '.' ) {
+			if( !nev[i] )
+				hiba( "replay-ban nincs pont nevben!: ", nev );
+			i++;
+		}
+		nev[i] = 0;
+		replayDb++;
+		done = findnextfile( handle, &ffblk );
+	}
+	findclose( handle );
+
+	for( int i = 0; i < replayDb; i++ ) {
+		for( int j = 0; j < replayDb-1; j++ ) {
+			if( abcbenelobb( Korny->rubrikak[j+1], Korny->rubrikak[j] ) ) {
+				char tmp[ MAXRUBRIKAHOSSZ+2 ];
+				strcpy( tmp, Korny->rubrikak[j] );
+				strcpy( Korny->rubrikak[j], Korny->rubrikak[j+1] );
+				strcpy( Korny->rubrikak[j+1], tmp );
+			}
+		}
+	}
+	if( replayDb < 2 )
+		return;
+
+	int utolsoMergeKur = 0;
+	while( 1 ) {
+		int elso = valasszmergeplay( replayDb,
+				"Select first replay!", utolsoMergeKur );
+		if( elso < 0 )
+			return;
+
+		int masodik = -1;
+		int masodikF1Enter = 0;
+		while( 1 ) {
+			#ifdef W_95
+			(void)mk_takef1enter();
+			#endif
+			masodik = valasszmergeplay( replayDb,
+					"Select second replay!", elso );
+			#ifdef W_95
+			masodikF1Enter = mk_takef1enter();
+			#endif
+			if( masodik < 0 || masodik != elso )
+				break;
+		}
+		if( masodik < 0 )
+			return;
+
+		utolsoMergeKur = masodik;
+		char elsoFajl[64];
+		char masodikFajl[64];
+		strcpy( elsoFajl, Korny->rubrikak[elso] );
+		strcpy( masodikFajl, Korny->rubrikak[masodik] );
+		strcat( elsoFajl, ".rec" );
+		strcat( masodikFajl, ".rec" );
+
+		long belyeg1 = Korny->prec->load( elsoFajl, 0 );
+		long belyeg2 = Korny->prec2->load( masodikFajl, 0 );
+		if( belyeg1 != belyeg2 ||
+				Korny->prec->getlevel() != Korny->prec2->getlevel() ||
+				Korny->prec->regi != Korny->prec2->regi ) {
+			dialog320( "Incompatible replays!" );
+			continue;
+		}
+
+		Kellobjectrendezni = !Korny->prec->regi;
+		ervenytlenitpalya();
+		int level = Korny->prec->getlevel();
+		if( belyeg1 ) {
+			if( !palyabe( level, belyeg1 ) )
+				continue;
+		}
+		else if( !palyabe( level, belyeg1 ) )
+			hiba( "replay-ben belyeg es !palyabe( level, belyeg )!" );
+
+		ReplaySnapEnabled = masodikF1Enter;
+		while( 1 ) {
+			Korny->prec->rewind();
+			Korny->prec2->rewind();
+			if( lejatszo( Korny->pleiro, &Korny->st,
+					Korny->prec, 1, Korny->prec2 ) || ReplaySnapEnabled )
+				break;
+		}
+		ReplaySnapEnabled = 0;
+	}
+}
+
+static void demo( void );
+
 static void replay( void ) {
-	strcpy( Korny->rubrikak[0], "Randomizer" );
+	strcpy( Korny->rubrikak[0], "Demo" );
+	strcpy( Korny->rubrikak[1], "Randomizer" );
 
 	find_t ffblk;
 	int done;
@@ -71,8 +189,8 @@ static void replay( void ) {
 	else
 		done = findfirstfile( getrecfilepattern(), _A_NORMAL, &ffblk, &handle);
 	// Ez mindig eggyel tobb, mint valosag, mivel az elso
-	// rubrika mindig 'Randomizer':
-	int szamuk = 1;
+	// Az elso ket rubrika a menupontoke lesz:
+	int szamuk = 2;
 	while( !done && szamuk < MAXRUBRIKASZAM ) {
 		char* nev = Korny->rubrikak[szamuk];
 		strcpy( nev, ffblk.name );
@@ -92,12 +210,16 @@ static void replay( void ) {
 	}
 	findclose(handle);
 
-	if( szamuk < 2 )
-		return;
+	int kurrens = 0;
+	int menuszam = szamuk;
+	if( szamuk == 2 )
+		menuszam = 1;
+	if( menuszam == 1 )
+		kurrens = 0;
 
 	// ABC sorrendbe rendez:
 	for( int i = 0; i < szamuk+1; i++ ) {
-		for( int j = 1; j < szamuk-1; j++ ) {
+		for( int j = 2; j < szamuk-1; j++ ) {
 			if( abcbenelobb( Korny->rubrikak[j+1], Korny->rubrikak[j] ) ) {
 				// Csere:
 				char tmp[100];
@@ -108,8 +230,6 @@ static void replay( void ) {
 		}
 	}
 
-	int kurrens = 0;
-
 	while( 1 ) {
 		//Korny->pal_saveplay->set();
 		blt8( Korny->picbuffer, Korny->ppic_saveplay );
@@ -118,7 +238,7 @@ static void replay( void ) {
 
 		// Valasztas:
 		valaszt val;
-		val.szam = szamuk;
+		val.szam = menuszam;
 		val.kur = kurrens;
 		val.egykepen = 6;
 		val.x0 = 50;
@@ -128,7 +248,16 @@ static void replay( void ) {
 		val.pabc = Korny->pabc_playmenu;
 		val.escelheto = 1;
 
+		int f1enter = 0;
+		#ifdef W_95
+		(void)mk_takef1enter();
+		#endif
+
 		kurrens = val.valassz( Korny->pal_saveplay, 0, 1 );
+
+		#ifdef W_95
+		f1enter = mk_takef1enter();
+		#endif
 
 		if( kurrens < 0 ) {
 			Kellobjectrendezni = 1;
@@ -137,21 +266,26 @@ static void replay( void ) {
 		}
 
 		if( kurrens == 0 ) {
+			demo();
+			kurrens = 0;
+			continue;
+		}
+		else if( kurrens == 1 ) {
 			// RANDOMIZER:
 			// 0-tol kezdve szamolunk:
 			int elozopl = -1;
 			int elozoelottipl = -1;
 			while( 1 ) {
-				int pl = veletlen()%(szamuk-1);
-				while( (pl == elozopl && szamuk > 2) ||
-					   (pl == elozoelottipl && szamuk > 3) ) {
-					pl = rand()%(szamuk-1);
+				int pl = veletlen()%(szamuk-2);
+				while( (pl == elozopl && szamuk > 3) ||
+					   (pl == elozoelottipl && szamuk > 4) ) {
+					pl = rand()%(szamuk-2);
 				}
 				elozoelottipl = elozopl;
 				elozopl = pl;
 				// Nev eloallitasa:
 				char tmp[30];
-				strcpy( tmp, Korny->rubrikak[pl+1] );
+				strcpy( tmp, Korny->rubrikak[pl+2] );
 				strcat( tmp, ".rec" );
 				// 0 param azt jelenti, hogy nem resource filebol olvas:
 				long belyeg = Korny->prec->load( tmp, 0 );
@@ -192,7 +326,9 @@ static void replay( void ) {
 				if( !palyabe( level, belyeg ) )
 					hiba( "replay-ben belyeg es !palyabe( level, belyeg )!" );
 			}
+			ReplaySnapEnabled = f1enter;
 			replayjelenlegi();
+			ReplaySnapEnabled = 0;
 		}
 	}
 }
@@ -308,7 +444,7 @@ void mainmenu( void ) {
 
 		strcpy( Korny->rubrikak[0], "Play" );
 		strcpy( Korny->rubrikak[1], "Replay" );
-		strcpy( Korny->rubrikak[2], "Demo" );
+		strcpy( Korny->rubrikak[2], "Merge Replays" );
 		strcpy( Korny->rubrikak[3], "Options/Help" );
 		strcpy( Korny->rubrikak[4], "Best times" );
 		strcpy( Korny->rubrikak[5], "Editor" );
@@ -327,9 +463,8 @@ void mainmenu( void ) {
 			replay();
 		}
 
-		if( eredmeny == 2 ) {
-			demo();
-		}
+		if( eredmeny == 2 )
+			mergereplays();
 
 		if( eredmeny == 3 ) {
 			options();
@@ -340,7 +475,7 @@ void mainmenu( void ) {
 		}
 
 		if( eredmeny == 5 ) {
-			editornotported();
+			editor();
 		}
 
 		if( eredmeny == -1 ) {

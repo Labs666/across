@@ -4,7 +4,8 @@
 extern int Kellobjectrendezni;
 
 // idot adja vissza szazadmasodpercben:
-long lejatszo( palyaleiro* pleiro, st320* pst, recorder* prec, int replay );
+long lejatszo( palyaleiro* pleiro, st320* pst, recorder* prec, int replay,
+		recorder* prec2 = NULL );
 
 void egesz( void );
 

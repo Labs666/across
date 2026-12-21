@@ -12,6 +12,7 @@ class ddpal {
 public:
 	#ifdef W_95
 		void* pddpal;
+		unsigned char tomb[768];
 	#else
 		unsigned char* tomb;
 	#endif
